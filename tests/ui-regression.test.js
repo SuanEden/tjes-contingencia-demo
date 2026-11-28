@@ -36,5 +36,5 @@ test('mantém operação offline e sem chamadas de rede',()=>{
  assert.ok(html.includes('tjes_offline_plain_v05'));
  assert.ok(html.includes('Sem integração com o Assyst'));
  assert.ok(ui.includes('localDay'));
- assert.equal(/fetch\\s*\\(/.test(ui),false);
+ assert.equal(ui.includes('fetch('),false);
 });
