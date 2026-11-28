@@ -48,8 +48,9 @@ function renderCharts(){
  const tally={};filtered.forEach(t=>{const name=category(t);tally[name]=(tally[name]||0)+1});
  const categories=Object.entries(tally).sort((a,b)=>b[1]-a[1]);
  const maxCategory=Math.max(1,...categories.map(x=>x[1]));
- host.innerHTML='<article class="ui-chart-card"><div class="ui-chart-heading"><span class="ui-chart-icon">'+icon('list')+'</span><div><strong>Situação de lançamento</strong><small>Controle local do Assyst</small></div></div><div class="ui-chart-rows">'+barRows(statuses,Math.max(1,filtered.length))+'</div></article>'+
+ const markup='<article class="ui-chart-card"><div class="ui-chart-heading"><span class="ui-chart-icon">'+icon('list')+'</span><div><strong>Situação de lançamento</strong><small>Controle local do Assyst</small></div></div><div class="ui-chart-rows">'+barRows(statuses,Math.max(1,filtered.length))+'</div></article>'+
  '<article class="ui-chart-card"><div class="ui-chart-heading"><span class="ui-chart-icon">'+icon('dashboard')+'</span><div><strong>Chamados por categoria</strong><small>Classificação estimada pelo resumo</small></div></div><div class="ui-chart-rows">'+barRows(categories,maxCategory)+'</div></article>';
+ if(host.innerHTML!==markup)host.innerHTML=markup;
 }
 function addChartRegion(){
  const dash=$('#view-dashboard');if(!dash||$('#tjesDashboardCharts'))return;
