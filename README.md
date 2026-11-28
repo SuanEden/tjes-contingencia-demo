@@ -11,3 +11,14 @@ Publique `index.html` na raiz do GitHub Pages. A tela **Painel do dia** utiliza 
 - Alternativa de download do XML e abertura do chat do Teams quando o navegador não suporta compartilhar arquivos.
 - Mantém a estrutura original da tela Novo atendimento e os dados locais existentes.
 - O envio pelo Teams continua exigindo confirmação do usuário; o navegador não envia mensagens automaticamente.
+
+
+## Polimento visual da interface — 28/11/2026
+
+- Ícones SVG locais, sem dependência de CDN, na navegação e nas ações principais.
+- Dashboard com gráficos de situação de lançamento e distribuição estimada por categoria, usando somente os chamados locais e a data selecionada.
+- Lista com cabeçalho fixo, linhas alternadas, estado vazio e foco visível.
+- Layout responsivo e compatibilidade com tema escuro.
+- CI para sintaxe JavaScript, integridade do catálogo de 472 artigos e testes de regressão.
+
+Os gráficos são indicadores locais/estimados: não representam filas, prioridades, SLA, atribuições nem dados do servidor Assyst.

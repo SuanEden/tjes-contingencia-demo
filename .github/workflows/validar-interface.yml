@@ -1,0 +1,23 @@
+name: Validar interface e recursos TJES
+on:
+  pull_request:
+  push:
+    branches: [main, 'ui/**']
+permissions:
+  contents: read
+jobs:
+  validar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Verificar sintaxe JavaScript
+        run: |
+          for file in *.js extension/*.js; do node --check "$file"; done
+      - name: Verificar JSON da biblioteca e dos modelos
+        run: |
+          node -e "const b=require('./biblioteca-tjes.json');if(b.version!==1||b.records.length!==472||new Set(b.records.map(x=>x.id)).size!==b.records.length)process.exit(1);const p=require('./assistente-padroes.json');if(p.source!=='assistente-tjes-assyst'||p.procedures.length<4)process.exit(1);console.log('Biblioteca e catálogo íntegros')"
+      - name: Testes de regressão
+        run: node --test tests/*.test.js

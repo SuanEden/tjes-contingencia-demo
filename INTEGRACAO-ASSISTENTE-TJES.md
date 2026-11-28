@@ -63,3 +63,16 @@ Essas operações permanecem na extensão. Uma integração servidor-a-servidor 
 - Mantido bloqueio de uma tentativa de atribuição por formulário; exclusões posteriores não são revertidas.
 
 Não houve validação end-to-end no Assyst privado nem teste visual automatizado do GitHub Pages. A publicação do site depende do fluxo do GitHub Pages.
+
+
+## Polimento visual — 28/11/2026
+- Criado `ui-polish.js` para ícones SVG locais, sem CDN, gráficos operacionais, listas mais legíveis e acessíveis.
+- Gráficos usam a data selecionada e os registros existentes no navegador; categorias são estimadas pelo texto do resumo e a situação Assyst é um controle local informado pelo usuário.
+- Nenhum dado é enviado a servidor, nenhuma credencial é coletada e o preenchimento continua exigindo revisão e salvamento manual.
+- Incluídos testes de regressão e workflow de validação da interface.
+- Preservados os fluxos de TXT, ZIP com anexos, pré-visualização/cópia, modelos, biblioteca e armazenamento local.
+
+### Validação pendente
+- Executar GitHub Actions nesta branch.
+- Conferir interface publicada no GitHub Pages em desktop e celular, tema claro/escuro, filtros, gráficos e exportações.
+- Testar os fluxos no navegador com dados fictícios. Não usar chamados produtivos nem dados pessoais reais.
