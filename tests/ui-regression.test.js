@@ -37,5 +37,5 @@ test('não altera integração nem persiste dados em servidor',()=>{
  assert.match(html,/tjes_offline_plain_v05/);
  assert.match(html,/Sem integração com o Assyst/);
  assert.match(ui,/localDay/);
- assert.doesNotMatch(ui,/fetch\\s*\\(/);
+ assert.equal(/fetch\\s*\\(/.test(ui),false);
 });
