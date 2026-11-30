@@ -140,6 +140,7 @@ function validCachedArticles(rows){
  }
  return true;
 }
+async function verifySnapshotHash(records,expected){const canonical=records.map(r=>({id:r.id,title:r.title,category:r.category,group:r.group,path:r.path,pages:r.pages,text:r.text}));const bytes=new TextEncoder().encode(JSON.stringify(canonical));const digest=await crypto.subtle.digest('SHA-256',bytes);const actual=Array.from(new Uint8Array(digest),b=>b.toString(16).padStart(2,'0')).join('');if(actual!==expected)throw Error('Integridade SHA-256 inválida');}
 async function loadArticles(){
  let cached=[];
  try{cached=await readAll();if(!validCachedArticles(cached))cached=[]}catch(error){console.warn('TJES: cache de artigos indisponível',error)}
@@ -154,6 +155,7 @@ async function loadArticles(){
   }
   const payload=await fetchJson(KNOWLEDGE_REMOTE()+'?action=library');
   if(payload.testMode!==false||payload.contentVersion!==manifest.contentVersion||payload.contentHash!==manifest.contentHash||! /^[a-f0-9]{64}$/.test(manifest.contentHash||''))throw Error('Snapshot divergente');
+  await verifySnapshotHash(payload.records,manifest.contentHash);
   const rows=normalizeArticles(payload);
   if(rows.length!==manifest.recordCount)throw Error('Quantidade de artigos não corresponde ao manifesto');
   try{await writeAll(rows);localStorage.setItem(VERSION_KEY,manifest.contentVersion+':'+manifest.contentHash)}
