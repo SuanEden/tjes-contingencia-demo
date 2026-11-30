@@ -101,14 +101,14 @@ function readAll(){return new Promise((resolve,reject)=>{
 // A base central é a fonte preferencial. A cópia distribuída com o site
 // continua disponível para primeira abertura sem rede. A última versão válida
 // é guardada no IndexedDB para futuras sessões offline.
-const KNOWLEDGE_REMOTE='https://raw.githubusercontent.com/SuanEden/tjes-base-conhecimento/main/';
-const VERSION_KEY='tjes_kb_central_version_v1';
+const KNOWLEDGE_REMOTE=()=>{const url=localStorage.getItem('tjes_apps_script_endpoint')||'';if(!/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(url))throw Error('Endpoint Apps Script não configurado');return url};
+const VERSION_KEY='tjes_kb_sheets_snapshot_v1';
 function normalizeArticles(payload){
  if(payload?.version!==1||!Array.isArray(payload.records)||payload.records.length<1||payload.records.length>10000)throw Error('Índice da biblioteca inválido');
  const unique=new Set();
  return payload.records.map((record,i)=>{
-  if(!record||typeof record!=='object'||typeof record.id!=='string'||!/^[A-Z0-9_-]{2,32}$/i.test(record.id)||typeof record.text!=='string'||record.text.length>100000||unique.has(record.id))throw Error('Artigo inválido '+i);
-  unique.add(record.id);
+  if(!record||typeof record!=='object'||typeof record.id!=='string'||!/^[A-Z0-9_-]{2,32}$/i.test(record.id)||typeof record.text!=='string'||record.text.length>100000||unique.has(record.id.toUpperCase()))throw Error('Artigo inválido '+i);
+  unique.add(record.id.toUpperCase());
   return {key:record.id+'|'+(record.path||i),title:String(record.title||record.id),category:String(record.category||''),group:String(record.group||''),pages:Number(record.pages)||0,text:record.text};
  });
 }
@@ -134,7 +134,7 @@ function validCachedArticles(rows){
  if(!Array.isArray(rows)||rows.length<1||rows.length>10000)return false;
  const seen=new Set();
  for(const r of rows){
-  if(!r||typeof r.key!=='string'||!/^[A-Z0-9_-]{2,32}\|/.test(r.key)||
+  if(!r||typeof r.key!=='string'||!/^[A-Z0-9_-]{2,32}\|/i.test(r.key)||
      typeof r.text!=='string'||r.text.length>100000||seen.has(r.key))return false;
   seen.add(r.key);
  }
@@ -145,17 +145,18 @@ async function loadArticles(){
  try{cached=await readAll();if(!validCachedArticles(cached))cached=[]}catch(error){console.warn('TJES: cache de artigos indisponível',error)}
  // Rede: somente usa uma edição se o manifesto e o conteúdo forem compatíveis.
  try{
-  const manifest=await fetchJson(KNOWLEDGE_REMOTE+'versao.json');
+  const manifest=await fetchJson(KNOWLEDGE_REMOTE()+'?action=version');
   if(manifest.schemaVersion!==1||!Number.isSafeInteger(manifest.contentVersion)||manifest.contentVersion<1||manifest.dataFile!=='biblioteca-tjes.json'||(!Number.isSafeInteger(manifest.recordCount)||manifest.recordCount<1||manifest.recordCount>10000))throw Error('Manifesto central inválido');
-  const previous=Number(localStorage.getItem(VERSION_KEY)||0);
-  if(cached.length===manifest.recordCount&&previous===manifest.contentVersion){
+  const previous=localStorage.getItem(VERSION_KEY)||'';
+  if(cached.length===manifest.recordCount&&previous===manifest.contentVersion+':'+manifest.contentHash&&/^[a-f0-9]{64}$/.test(manifest.contentHash||'')){
    status.textContent='Biblioteca central v'+manifest.contentVersion+' disponível neste navegador, inclusive offline.';
    return cached;
   }
-  const payload=await fetchJson(KNOWLEDGE_REMOTE+manifest.dataFile);
+  const payload=await fetchJson(KNOWLEDGE_REMOTE()+'?action=library');
+  if(payload.testMode!==false||payload.contentVersion!==manifest.contentVersion||payload.contentHash!==manifest.contentHash||! /^[a-f0-9]{64}$/.test(manifest.contentHash||''))throw Error('Snapshot divergente');
   const rows=normalizeArticles(payload);
   if(rows.length!==manifest.recordCount)throw Error('Quantidade de artigos não corresponde ao manifesto');
-  try{await writeAll(rows);localStorage.setItem(VERSION_KEY,String(manifest.contentVersion))}
+  try{await writeAll(rows);localStorage.setItem(VERSION_KEY,manifest.contentVersion+':'+manifest.contentHash)}
   catch(error){console.warn('TJES: não foi possível armazenar a biblioteca',error)}
   status.textContent='Biblioteca central atualizada: '+rows.length+' artigos (versão '+manifest.contentVersion+').';
   return rows;
